@@ -14,7 +14,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
+  import {
   BarChart3,
   Plus,
   Lightbulb,
@@ -30,6 +30,8 @@ import {
   User,
   FileText,
   Sparkles,
+  Link,
+  Check,
 } from "lucide-react";
 
 interface Post {
@@ -87,6 +89,10 @@ export default function DashboardPage() {
   const [ideasLoading, setIdeasLoading] = useState(false);
   const [nextPost, setNextPost] = useState<NextPostSuggestion | null>(null);
   const [nextPostLoading, setNextPostLoading] = useState(false);
+
+  // LinkedIn profile input
+  const [linkedinUrl, setLinkedinUrl] = useState("");
+  const [linkedinSaved, setLinkedinSaved] = useState(false);
 
   // Post form
   const [showPostForm, setShowPostForm] = useState(false);
@@ -335,6 +341,54 @@ export default function DashboardPage() {
                   </Button>
                 </div>
               </div>
+
+              {/* LinkedIn Profile URL Input */}
+              <Card className="mb-6 border-blue-100 bg-gradient-to-r from-blue-50 to-indigo-50">
+                <CardContent className="p-5">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Link className="w-5 h-5 text-blue-600" />
+                    <h3 className="font-semibold text-gray-900">LinkedIn Profile</h3>
+                  </div>
+                  <p className="text-sm text-gray-600 mb-3">
+                    Paste your LinkedIn profile URL to connect your account
+                  </p>
+                  <div className="flex gap-3">
+                    <Input
+                      placeholder="https://www.linkedin.com/in/your-profile"
+                      value={linkedinUrl}
+                      onChange={(e) => {
+                        setLinkedinUrl(e.target.value);
+                        setLinkedinSaved(false);
+                      }}
+                      className="flex-1 bg-white"
+                    />
+                    <Button
+                      onClick={() => {
+                        if (linkedinUrl.trim()) {
+                          setLinkedinSaved(true);
+                        }
+                      }}
+                      disabled={!linkedinUrl.trim() || linkedinSaved}
+                      variant={linkedinSaved ? "outline" : "default"}
+                    >
+                      {linkedinSaved ? (
+                        <>
+                          <Check className="w-4 h-4 mr-2 text-green-600" />
+                          Saved
+                        </>
+                      ) : (
+                        "Save Profile"
+                      )}
+                    </Button>
+                  </div>
+                  {linkedinSaved && (
+                    <p className="text-xs text-green-600 mt-2 flex items-center gap-1">
+                      <Check className="w-3 h-3" />
+                      Profile linked! Add your posts below manually or use Analyze Content to get insights.
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
 
               {/* Add Post Form */}
               {showPostForm && (
