@@ -8,28 +8,36 @@ datasource db {
 }
 
 model User {
-  id        String     @id @default(cuid())
-  email     String     @unique
-  password  String
-  name      String?
-  niche     String?
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
-  posts     Post[]
-  analyses  Analysis[]
+  id                  String     @id @default(cuid())
+  email               String     @unique
+  password            String
+  name                String?
+  niche               String?
+  linkedinId          String?    @unique
+  linkedinAccessToken  String?
+  linkedinTokenExpiry  DateTime?
+  linkedinProfileUrl   String?
+  linkedinProfilePic   String?
+  linkedinHeadline     String?
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+  posts               Post[]
+  analyses            Analysis[]
 }
 
 model Post {
-  id        String   @id @default(cuid())
-  userId    String
-  content   String
-  likes     Int      @default(0)
-  comments  Int      @default(0)
-  shares    Int      @default(0)
-  postDate  DateTime?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id             String   @id @default(cuid())
+  userId         String
+  content        String
+  likes          Int      @default(0)
+  comments       Int      @default(0)
+  shares         Int      @default(0)
+  postDate       DateTime?
+  linkedinPostId String?  @unique
+  source         String   @default("manual")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }

@@ -4,6 +4,7 @@ import { config } from "./config/env";
 import authRoutes from "./routes/auth";
 import postRoutes from "./routes/posts";
 import aiRoutes from "./routes/ai";
+import linkedinRoutes from "./routes/linkedin";
 
 const app = express();
 
@@ -22,6 +23,7 @@ app.get("/health", (_req, res) => {
 // Routes
 app.use("/auth", authRoutes);
 app.use("/posts", postRoutes);
+app.use("/linkedin", linkedinRoutes);
 app.use("/", aiRoutes);
 
 // Start server

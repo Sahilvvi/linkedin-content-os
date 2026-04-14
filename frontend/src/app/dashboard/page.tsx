@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { postsAPI, aiAPI } from "@/lib/api";
+import { postsAPI, aiAPI, linkedinAPI } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -104,6 +104,12 @@ export default function DashboardPage() {
   // LinkedIn profile
   const [linkedinUrl, setLinkedinUrl] = useState("");
   const [linkedinSaved, setLinkedinSaved] = useState(false);
+  const [linkedinConnected, setLinkedinConnected] = useState(false);
+  const [linkedinProfile, setLinkedinProfile] = useState<{ linkedinId: string; profileUrl: string; profilePic: string; headline: string } | null>(null);
+  const [linkedinConfigured, setLinkedinConfigured] = useState(false);
+  const [linkedinLoading, setLinkedinLoading] = useState(false);
+  const [linkedinSyncing, setLinkedinSyncing] = useState(false);
+  const [linkedinSyncMessage, setLinkedinSyncMessage] = useState("");
 
   // Post form
   const [showPostForm, setShowPostForm] = useState(false);
@@ -133,6 +139,78 @@ export default function DashboardPage() {
     }
   }, [token]);
 
+  const checkLinkedinStatus = useCallback(async () => {
+    if (!token) return;
+    try {
+      const data = await linkedinAPI.getStatus(token);
+      setLinkedinConfigured(data.configured);
+      setLinkedinConnected(data.connected);
+      if (data.connected && data.profile) {
+        setLinkedinProfile(data.profile);
+      }
+    } catch {
+      console.error("Failed to check LinkedIn status");
+    }
+  }, [token]);
+
+  const handleLinkedinConnect = async () => {
+    if (!token) return;
+    setLinkedinLoading(true);
+    try {
+      const data = await linkedinAPI.getAuthUrl(token);
+      if (data.authUrl) {
+        window.location.href = data.authUrl;
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to connect LinkedIn");
+    } finally {
+      setLinkedinLoading(false);
+    }
+  };
+
+  const handleLinkedinCallback = useCallback(async (code: string, state: string) => {
+    if (!token) return;
+    setLinkedinLoading(true);
+    try {
+      await linkedinAPI.callback(token, code, state);
+      await checkLinkedinStatus();
+      // Clean URL params
+      window.history.replaceState({}, document.title, "/dashboard");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to connect LinkedIn");
+    } finally {
+      setLinkedinLoading(false);
+    }
+  }, [token, checkLinkedinStatus]);
+
+  const handleLinkedinSync = async () => {
+    if (!token) return;
+    setLinkedinSyncing(true);
+    setLinkedinSyncMessage("");
+    try {
+      const data = await linkedinAPI.syncPosts(token);
+      setLinkedinSyncMessage(data.message);
+      if (data.imported > 0) {
+        await fetchPosts();
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to sync LinkedIn posts");
+    } finally {
+      setLinkedinSyncing(false);
+    }
+  };
+
+  const handleLinkedinDisconnect = async () => {
+    if (!token) return;
+    try {
+      await linkedinAPI.disconnect(token);
+      setLinkedinConnected(false);
+      setLinkedinProfile(null);
+    } catch {
+      console.error("Failed to disconnect LinkedIn");
+    }
+  };
+
   useEffect(() => {
     if (!authLoading && !user) {
       router.push("/login");
@@ -142,8 +220,22 @@ export default function DashboardPage() {
   useEffect(() => {
     if (token) {
       fetchPosts();
+      checkLinkedinStatus();
     }
-  }, [token, fetchPosts]);
+  }, [token, fetchPosts, checkLinkedinStatus]);
+
+  // Handle LinkedIn OAuth callback
+  useEffect(() => {
+    if (!token) return;
+    const params = new URLSearchParams(window.location.search);
+    const linkedinCallback = params.get("linkedin_callback");
+    const code = params.get("code");
+    const state = params.get("state");
+
+    if (linkedinCallback && code && state) {
+      handleLinkedinCallback(code, state);
+    }
+  }, [token, handleLinkedinCallback]);
 
   useEffect(() => {
     if (user) {
@@ -409,35 +501,105 @@ export default function DashboardPage() {
                     </div>
                   </motion.div>
 
-                  {/* LinkedIn Profile URL */}
+                  {/* LinkedIn Connection */}
                   <AnimatedCard className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-100 p-5">
                     <div className="flex items-center gap-2 mb-3">
                       <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
                         <Link className="w-4 h-4 text-white" />
                       </div>
                       <h3 className="font-semibold text-gray-900">LinkedIn Profile</h3>
+                      {linkedinConnected && (
+                        <span className="ml-auto text-xs bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full font-medium flex items-center gap-1">
+                          <Check className="w-3 h-3" /> Connected
+                        </span>
+                      )}
                     </div>
-                    <p className="text-sm text-gray-600 mb-3">Paste your LinkedIn profile URL to connect your account</p>
-                    <div className="flex gap-3">
-                      <Input
-                        placeholder="https://www.linkedin.com/in/your-profile"
-                        value={linkedinUrl}
-                        onChange={(e) => { setLinkedinUrl(e.target.value); setLinkedinSaved(false); }}
-                        className="flex-1 bg-white"
-                      />
-                      <Button
-                        onClick={() => { if (linkedinUrl.trim()) setLinkedinSaved(true); }}
-                        disabled={!linkedinUrl.trim() || linkedinSaved}
-                        variant={linkedinSaved ? "outline" : "default"}
-                        className={linkedinSaved ? "border-emerald-200 text-emerald-700" : "bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl"}
-                      >
-                        {linkedinSaved ? <><Check className="w-4 h-4 mr-2" /> Saved</> : "Save Profile"}
-                      </Button>
-                    </div>
-                    {linkedinSaved && (
-                      <p className="text-xs text-emerald-600 mt-2 flex items-center gap-1">
-                        <Check className="w-3 h-3" /> Profile linked! Add your posts below.
-                      </p>
+
+                    {linkedinConnected && linkedinProfile ? (
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-3">
+                          {linkedinProfile.profilePic ? (
+                            <img src={linkedinProfile.profilePic} alt="LinkedIn" className="w-10 h-10 rounded-full" />
+                          ) : (
+                            <div className="w-10 h-10 rounded-full bg-blue-200 flex items-center justify-center">
+                              <User className="w-5 h-5 text-blue-700" />
+                            </div>
+                          )}
+                          <div>
+                            <p className="text-sm font-medium text-gray-900">{user.name || "LinkedIn User"}</p>
+                            <p className="text-xs text-gray-500">{linkedinProfile.headline || "Connected via OAuth"}</p>
+                          </div>
+                        </div>
+                        <div className="flex gap-3">
+                          <Button
+                            onClick={handleLinkedinSync}
+                            disabled={linkedinSyncing}
+                            className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl text-sm"
+                            size="sm"
+                          >
+                            {linkedinSyncing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Share2 className="w-4 h-4 mr-2" />}
+                            Import Posts
+                          </Button>
+                          <Button
+                            onClick={handleLinkedinDisconnect}
+                            variant="outline"
+                            size="sm"
+                            className="rounded-xl text-sm text-gray-600 border-gray-200"
+                          >
+                            Disconnect
+                          </Button>
+                        </div>
+                        {linkedinSyncMessage && (
+                          <p className="text-xs text-blue-600 mt-1">{linkedinSyncMessage}</p>
+                        )}
+                      </div>
+                    ) : linkedinConfigured ? (
+                      <div>
+                        <p className="text-sm text-gray-600 mb-3">Connect your LinkedIn account to automatically import your posts and engagement data</p>
+                        <Button
+                          onClick={handleLinkedinConnect}
+                          disabled={linkedinLoading}
+                          className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl"
+                        >
+                          {linkedinLoading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Link className="w-4 h-4 mr-2" />}
+                          Connect LinkedIn
+                        </Button>
+                      </div>
+                    ) : (
+                      <div>
+                        <p className="text-sm text-gray-600 mb-3">
+                          To connect LinkedIn, set <code className="text-xs bg-white px-1.5 py-0.5 rounded border">LINKEDIN_CLIENT_ID</code> and{" "}
+                          <code className="text-xs bg-white px-1.5 py-0.5 rounded border">LINKEDIN_CLIENT_SECRET</code> in your backend .env file.
+                        </p>
+                        <a
+                          href="https://www.linkedin.com/developers/apps"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-sm text-blue-600 hover:underline"
+                        >
+                          Create a LinkedIn App →
+                        </a>
+                        <div className="mt-3 pt-3 border-t border-blue-100">
+                          <p className="text-xs text-gray-500 mb-2">Or paste your profile URL manually:</p>
+                          <div className="flex gap-3">
+                            <Input
+                              placeholder="https://www.linkedin.com/in/your-profile"
+                              value={linkedinUrl}
+                              onChange={(e) => { setLinkedinUrl(e.target.value); setLinkedinSaved(false); }}
+                              className="flex-1 bg-white text-sm"
+                            />
+                            <Button
+                              onClick={() => { if (linkedinUrl.trim()) setLinkedinSaved(true); }}
+                              disabled={!linkedinUrl.trim() || linkedinSaved}
+                              variant={linkedinSaved ? "outline" : "default"}
+                              size="sm"
+                              className={linkedinSaved ? "border-emerald-200 text-emerald-700" : "bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl"}
+                            >
+                              {linkedinSaved ? <><Check className="w-4 h-4 mr-1" /> Saved</> : "Save"}
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
                     )}
                   </AnimatedCard>
 
