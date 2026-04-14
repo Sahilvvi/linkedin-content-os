@@ -42,22 +42,22 @@ interface StatsCardProps {
 export function StatsCard({ title, value, icon, trend, trendUp, gradient, delay = 0 }: StatsCardProps) {
   return (
     <AnimatedCard delay={delay} className="overflow-hidden">
-      <div className="p-6 relative">
+      <div className="p-4 sm:p-6 relative">
         <div className={`absolute top-0 right-0 w-24 h-24 rounded-full blur-3xl opacity-20 ${gradient}`} />
-        <div className="flex items-center justify-between mb-4">
-          <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${gradient} text-white shadow-lg`}>
+        <div className="flex items-center justify-between mb-3 sm:mb-4">
+          <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center ${gradient} text-white shadow-lg`}>
             {icon}
           </div>
           {trend && (
-            <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
+            <span className={`text-xs font-semibold px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full ${
               trendUp ? "bg-emerald-50 text-emerald-600" : "bg-red-50 text-red-600"
             }`}>
               {trendUp ? "+" : ""}{trend}
             </span>
           )}
         </div>
-        <p className="text-3xl font-bold text-gray-900 tracking-tight">{value}</p>
-        <p className="text-sm text-gray-500 mt-1 font-medium">{title}</p>
+        <p className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">{value}</p>
+        <p className="text-xs sm:text-sm text-gray-500 mt-1 font-medium">{title}</p>
       </div>
     </AnimatedCard>
   );

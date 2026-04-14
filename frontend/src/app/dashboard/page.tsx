@@ -31,6 +31,8 @@ import {
   Settings,
   ChevronLeft,
   ChevronRight,
+  Menu,
+  X,
 } from "lucide-react";
 
 // Dashboard components
@@ -91,6 +93,7 @@ export default function DashboardPage() {
 
   const [activeTab, setActiveTab] = useState<TabType>("overview");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [posts, setPosts] = useState<Post[]>([]);
   const [postsLoading, setPostsLoading] = useState(false);
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
@@ -368,12 +371,107 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/30 to-indigo-50/20 flex">
-      {/* Premium Sidebar */}
+      {/* Mobile Header Bar */}
+      <div className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-white/90 backdrop-blur-xl border-b border-gray-200/50 px-4 py-3 flex items-center justify-between shadow-sm">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setMobileMenuOpen(true)}
+            className="p-2 rounded-xl hover:bg-gray-100 transition-colors"
+          >
+            <Menu className="w-5 h-5 text-gray-700" />
+          </button>
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-lg flex items-center justify-center shadow-md">
+              <Zap className="w-4 h-4 text-white" />
+            </div>
+            <span className="text-base font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+              Content OS
+            </span>
+          </div>
+        </div>
+        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white font-bold text-xs">
+          {user.email.charAt(0).toUpperCase()}
+        </div>
+      </div>
+
+      {/* Mobile Sidebar Overlay */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="lg:hidden fixed inset-0 bg-black/40 z-40"
+              onClick={() => setMobileMenuOpen(false)}
+            />
+            <motion.aside
+              initial={{ x: -280 }}
+              animate={{ x: 0 }}
+              exit={{ x: -280 }}
+              transition={{ type: "spring", damping: 25, stiffness: 300 }}
+              className="lg:hidden fixed left-0 top-0 bottom-0 w-[280px] bg-white/95 backdrop-blur-xl border-r border-gray-200/50 flex flex-col shadow-2xl z-50"
+            >
+              <div className="p-4 border-b border-gray-100 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-200">
+                    <Zap className="w-6 h-6 text-white" />
+                  </div>
+                  <span className="text-lg font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                    Content OS
+                  </span>
+                </div>
+                <button
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="p-2 rounded-xl hover:bg-gray-100 transition-colors"
+                >
+                  <X className="w-5 h-5 text-gray-500" />
+                </button>
+              </div>
+              <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+                {sidebarItems.map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => { setActiveTab(item.id); setMobileMenuOpen(false); }}
+                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
+                      activeTab === item.id
+                        ? `bg-gradient-to-r ${item.gradient} text-white shadow-lg`
+                        : "text-gray-600 hover:bg-gray-100/80"
+                    }`}
+                  >
+                    <item.icon className="w-5 h-5 flex-shrink-0" />
+                    <span>{item.label}</span>
+                  </button>
+                ))}
+              </nav>
+              <div className="border-t border-gray-100 p-3">
+                <div className="px-3 py-2">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white font-bold text-xs">
+                      {user.email.charAt(0).toUpperCase()}
+                    </div>
+                    <p className="text-xs text-gray-500 truncate">{user.email}</p>
+                  </div>
+                </div>
+                <button
+                  onClick={logout}
+                  className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-medium text-gray-500 hover:bg-red-50 hover:text-red-600 transition-colors"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Log Out</span>
+                </button>
+              </div>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+
+      {/* Desktop Sidebar */}
       <motion.aside
         initial={false}
         animate={{ width: sidebarCollapsed ? 80 : 260 }}
         transition={{ duration: 0.3 }}
-        className="bg-white/80 backdrop-blur-xl border-r border-gray-200/50 min-h-screen flex flex-col shadow-xl relative z-10"
+        className="hidden lg:flex bg-white/80 backdrop-blur-xl border-r border-gray-200/50 min-h-screen flex-col shadow-xl relative z-10"
       >
         {/* Logo */}
         <div className="p-4 border-b border-gray-100">
@@ -456,7 +554,7 @@ export default function DashboardPage() {
       </motion.aside>
 
       {/* Main Content */}
-      <main className="flex-1 p-8 overflow-auto">
+      <main className="flex-1 p-4 pt-20 lg:p-8 overflow-auto">
         <div className="max-w-6xl mx-auto">
           <AnimatePresence mode="wait">
             <motion.div
@@ -474,14 +572,14 @@ export default function DashboardPage() {
               {/* Posts Tab */}
               {activeTab === "posts" && (
                 <div className="space-y-6">
-                  <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between">
+                  <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                      <h1 className="text-3xl font-bold bg-gradient-to-r from-gray-900 via-indigo-800 to-blue-900 bg-clip-text text-transparent">
+                      <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-gray-900 via-indigo-800 to-blue-900 bg-clip-text text-transparent">
                         Your Posts
                       </h1>
-                      <p className="text-gray-500 mt-2">Add your LinkedIn posts to analyze and generate content</p>
+                      <p className="text-gray-500 mt-1 sm:mt-2 text-sm sm:text-base">Add your LinkedIn posts to analyze and generate content</p>
                     </div>
-                    <div className="flex gap-3">
+                    <div className="flex gap-3 flex-shrink-0">
                       <Button
                         variant="outline"
                         onClick={handleAnalyze}
@@ -626,7 +724,7 @@ export default function DashboardPage() {
                               required
                               className="resize-none"
                             />
-                            <div className="grid grid-cols-3 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                               <div>
                                 <label className="text-sm font-medium text-gray-700 mb-1 block">Likes</label>
                                 <Input type="number" placeholder="0" value={postLikes} onChange={(e) => setPostLikes(e.target.value)} />
@@ -684,19 +782,19 @@ export default function DashboardPage() {
                             <p className="text-gray-800 whitespace-pre-wrap mb-4 leading-relaxed">
                               {post.content.length > 300 ? post.content.slice(0, 300) + "..." : post.content}
                             </p>
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-4 text-sm text-gray-500">
-                                <span className="flex items-center gap-1.5 bg-blue-50 px-3 py-1 rounded-full">
-                                  <ThumbsUp className="w-3.5 h-3.5 text-blue-500" /> {post.likes}
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                              <div className="flex items-center gap-2 sm:gap-4 text-sm text-gray-500 flex-wrap">
+                                <span className="flex items-center gap-1.5 bg-blue-50 px-2.5 sm:px-3 py-1 rounded-full text-xs sm:text-sm">
+                                  <ThumbsUp className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-blue-500" /> {post.likes}
                                 </span>
-                                <span className="flex items-center gap-1.5 bg-purple-50 px-3 py-1 rounded-full">
-                                  <MessageSquare className="w-3.5 h-3.5 text-purple-500" /> {post.comments}
+                                <span className="flex items-center gap-1.5 bg-purple-50 px-2.5 sm:px-3 py-1 rounded-full text-xs sm:text-sm">
+                                  <MessageSquare className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-purple-500" /> {post.comments}
                                 </span>
-                                <span className="flex items-center gap-1.5 bg-emerald-50 px-3 py-1 rounded-full">
-                                  <Share2 className="w-3.5 h-3.5 text-emerald-500" /> {post.shares}
+                                <span className="flex items-center gap-1.5 bg-emerald-50 px-2.5 sm:px-3 py-1 rounded-full text-xs sm:text-sm">
+                                  <Share2 className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-emerald-500" /> {post.shares}
                                 </span>
                               </div>
-                              <div className="flex items-center gap-2">
+                              <div className="flex items-center gap-2 self-end sm:self-auto">
                                 <span className="text-xs text-gray-400">
                                   {new Date(post.createdAt).toLocaleDateString()}
                                 </span>
@@ -766,10 +864,10 @@ export default function DashboardPage() {
               {activeTab === "settings" && (
                 <div className="space-y-6">
                   <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
-                    <h1 className="text-3xl font-bold text-gray-900">Settings</h1>
-                    <p className="text-gray-500 mt-2">Manage your profile and preferences</p>
+                    <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Settings</h1>
+                    <p className="text-gray-500 mt-1 sm:mt-2 text-sm sm:text-base">Manage your profile and preferences</p>
                   </motion.div>
-                  <AnimatedCard className="p-8 max-w-lg">
+                  <AnimatedCard className="p-5 sm:p-8 max-w-lg">
                     <h3 className="text-lg font-semibold text-gray-900 mb-1">Profile</h3>
                     <p className="text-sm text-gray-500 mb-6">Set your name and niche for better AI recommendations</p>
                     <form onSubmit={handleSaveSettings} className="space-y-4">

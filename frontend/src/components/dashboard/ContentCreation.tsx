@@ -77,14 +77,14 @@ export default function ContentCreation() {
     <div className="space-y-8">
       {/* Header */}
       <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-3xl font-bold bg-gradient-to-r from-gray-900 via-pink-800 to-rose-900 bg-clip-text text-transparent">
+        <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-gray-900 via-pink-800 to-rose-900 bg-clip-text text-transparent">
           Content Creation
         </h1>
-        <p className="text-gray-500 mt-2">Create LinkedIn posts based on competitor analysis and your style</p>
+        <p className="text-gray-500 mt-1 sm:mt-2 text-sm sm:text-base">Create LinkedIn posts based on competitor analysis and your style</p>
       </motion.div>
 
       {/* Creation Form */}
-      <AnimatedCard className="p-8">
+      <AnimatedCard className="p-5 sm:p-8">
         <div className="space-y-6">
           {/* Topic */}
           <div>
@@ -100,19 +100,19 @@ export default function ContentCreation() {
           {/* Format Selection */}
           <div>
             <label className="text-sm font-semibold text-gray-700 mb-3 block">Post Format</label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
               {formats.map((f) => (
                 <button
                   key={f.id}
                   onClick={() => setSelectedFormat(f.id)}
-                  className={`p-4 rounded-xl border-2 transition-all flex flex-col items-center gap-2 ${
+                  className={`p-3 sm:p-4 rounded-xl border-2 transition-all flex flex-col items-center gap-1 sm:gap-2 ${
                     selectedFormat === f.id
                       ? "border-pink-500 bg-pink-50 text-pink-700"
                       : "border-gray-100 bg-white text-gray-600 hover:border-gray-200"
                   }`}
                 >
                   <f.icon className="w-5 h-5" />
-                  <span className="text-sm font-medium">{f.label}</span>
+                  <span className="text-xs sm:text-sm font-medium">{f.label}</span>
                 </button>
               ))}
             </div>

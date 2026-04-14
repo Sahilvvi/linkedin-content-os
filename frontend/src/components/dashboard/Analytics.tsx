@@ -66,12 +66,12 @@ export default function Analytics({ posts, analysis, analysisLoading, onAnalyze,
   return (
     <div className="space-y-8">
       {/* Header */}
-      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between">
+      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-gray-900 via-blue-800 to-indigo-900 bg-clip-text text-transparent">
+          <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-gray-900 via-blue-800 to-indigo-900 bg-clip-text text-transparent">
             My Analytics
           </h1>
-          <p className="text-gray-500 mt-2">Deep dive into your LinkedIn content performance</p>
+          <p className="text-gray-500 mt-1 sm:mt-2 text-sm sm:text-base">Deep dive into your LinkedIn content performance</p>
         </div>
         <Button
           onClick={onAnalyze}
@@ -138,7 +138,7 @@ export default function Analytics({ posts, analysis, analysisLoading, onAnalyze,
       ) : (
         <>
           {/* Summary Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-5">
             <AnimatedCard delay={0.1} className="p-6 bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-10 h-10 rounded-xl bg-blue-500 flex items-center justify-center">
@@ -175,12 +175,12 @@ export default function Analytics({ posts, analysis, analysisLoading, onAnalyze,
           </div>
 
           {/* Charts Row */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
             {/* Performance Chart */}
-            <AnimatedCard delay={0.3} className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold text-gray-900">Post Performance</h3>
-                <div className="flex gap-1 bg-gray-100 rounded-lg p-1">
+            <AnimatedCard delay={0.3} className="p-4 sm:p-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <h3 className="text-base sm:text-lg font-semibold text-gray-900">Post Performance</h3>
+                <div className="flex gap-1 bg-gray-100 rounded-lg p-1 self-start sm:self-auto">
                   {(["all", "likes", "comments", "shares"] as const).map((m) => (
                     <button
                       key={m}
@@ -213,7 +213,7 @@ export default function Analytics({ posts, analysis, analysisLoading, onAnalyze,
             </AnimatedCard>
 
             {/* Content Score Radar */}
-            <AnimatedCard delay={0.4} className="p-6">
+            <AnimatedCard delay={0.4} className="p-4 sm:p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-1">Content Score</h3>
               <p className="text-sm text-gray-500 mb-4">Your strengths across key metrics</p>
               <ResponsiveContainer width="100%" height={280}>
@@ -227,14 +227,14 @@ export default function Analytics({ posts, analysis, analysisLoading, onAnalyze,
           </div>
 
           {/* Insights Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             {/* Winning Patterns */}
-            <AnimatedCard delay={0.5} className="p-6">
+            <AnimatedCard delay={0.5} className="p-4 sm:p-6">
               <div className="flex items-center gap-2 mb-4">
                 <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center">
                   <Sparkles className="w-4 h-4 text-white" />
                 </div>
-                <h3 className="text-lg font-semibold text-emerald-800">Winning Patterns</h3>
+                <h3 className="text-base sm:text-lg font-semibold text-emerald-800">Winning Patterns</h3>
               </div>
               <ul className="space-y-3">
                 {analysis.winning_patterns.map((p, i) => (
@@ -255,12 +255,12 @@ export default function Analytics({ posts, analysis, analysisLoading, onAnalyze,
             </AnimatedCard>
 
             {/* Areas to Improve */}
-            <AnimatedCard delay={0.5} className="p-6">
+            <AnimatedCard delay={0.5} className="p-4 sm:p-6">
               <div className="flex items-center gap-2 mb-4">
                 <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-red-400 to-red-600 flex items-center justify-center">
                   <Target className="w-4 h-4 text-white" />
                 </div>
-                <h3 className="text-lg font-semibold text-red-800">Areas to Improve</h3>
+                <h3 className="text-base sm:text-lg font-semibold text-red-800">Areas to Improve</h3>
               </div>
               <ul className="space-y-3">
                 {analysis.losing_patterns.map((p, i) => (
@@ -281,12 +281,12 @@ export default function Analytics({ posts, analysis, analysisLoading, onAnalyze,
             </AnimatedCard>
 
             {/* Hook Styles */}
-            <AnimatedCard delay={0.6} className="p-6">
+            <AnimatedCard delay={0.6} className="p-4 sm:p-6">
               <div className="flex items-center gap-2 mb-4">
                 <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center">
                   <Zap className="w-4 h-4 text-white" />
                 </div>
-                <h3 className="text-lg font-semibold text-amber-800">Best Hook Styles</h3>
+                <h3 className="text-base sm:text-lg font-semibold text-amber-800">Best Hook Styles</h3>
               </div>
               <ul className="space-y-3">
                 {analysis.hook_styles.map((h, i) => (
@@ -307,12 +307,12 @@ export default function Analytics({ posts, analysis, analysisLoading, onAnalyze,
             </AnimatedCard>
 
             {/* Recommendations */}
-            <AnimatedCard delay={0.6} className="p-6">
+            <AnimatedCard delay={0.6} className="p-4 sm:p-6">
               <div className="flex items-center gap-2 mb-4">
                 <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center">
                   <Award className="w-4 h-4 text-white" />
                 </div>
-                <h3 className="text-lg font-semibold text-blue-800">Recommendations</h3>
+                <h3 className="text-base sm:text-lg font-semibold text-blue-800">Recommendations</h3>
               </div>
               <ul className="space-y-3">
                 {analysis.recommendations.map((r, i) => (
@@ -335,8 +335,8 @@ export default function Analytics({ posts, analysis, analysisLoading, onAnalyze,
 
           {/* Content Type Performance */}
           {analysis.content_types && analysis.content_types.length > 0 && (
-            <AnimatedCard delay={0.7} className="p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Content Type Performance</h3>
+            <AnimatedCard delay={0.7} className="p-4 sm:p-6">
+              <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-4">Content Type Performance</h3>
               <div className="flex flex-wrap gap-3">
                 {analysis.content_types.map((ct, i) => (
                   <motion.div

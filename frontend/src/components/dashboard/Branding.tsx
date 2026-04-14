@@ -96,15 +96,15 @@ export default function Branding() {
     <div className="space-y-8">
       {/* Header */}
       <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-3xl font-bold bg-gradient-to-r from-gray-900 via-indigo-800 to-purple-900 bg-clip-text text-transparent">
+        <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-gray-900 via-indigo-800 to-purple-900 bg-clip-text text-transparent">
           LinkedIn Branding
         </h1>
-        <p className="text-gray-500 mt-2">Everything you need to build a powerful LinkedIn presence</p>
+        <p className="text-gray-500 mt-1 sm:mt-2 text-sm sm:text-base">Everything you need to build a powerful LinkedIn presence</p>
       </motion.div>
 
       {/* Profile Optimization Score */}
-      <AnimatedCard delay={0.1} className="p-6 bg-gradient-to-br from-indigo-50 to-purple-50 border-indigo-100">
-        <div className="flex items-center justify-between mb-4">
+      <AnimatedCard delay={0.1} className="p-4 sm:p-6 bg-gradient-to-br from-indigo-50 to-purple-50 border-indigo-100">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
               <UserCheck className="w-6 h-6 text-white" />
@@ -157,7 +157,7 @@ export default function Branding() {
       </AnimatedCard>
 
       {/* Best Times to Post */}
-      <AnimatedCard delay={0.2} className="p-6">
+      <AnimatedCard delay={0.2} className="p-4 sm:p-6">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg">
             <Clock className="w-5 h-5 text-white" />
@@ -179,7 +179,7 @@ export default function Branding() {
           </BarChart>
         </ResponsiveContainer>
 
-        <div className="flex justify-center gap-6 mt-4">
+        <div className="flex flex-col sm:flex-row justify-center gap-3 sm:gap-6 mt-4">
           <div className="flex items-center gap-2 text-xs text-gray-600"><div className="w-3 h-3 rounded-full bg-amber-500" /> Morning (8-10 AM)</div>
           <div className="flex items-center gap-2 text-xs text-gray-600"><div className="w-3 h-3 rounded-full bg-purple-500" /> Afternoon (12-2 PM)</div>
           <div className="flex items-center gap-2 text-xs text-gray-600"><div className="w-3 h-3 rounded-full bg-blue-500" /> Evening (5-7 PM)</div>
@@ -187,7 +187,7 @@ export default function Branding() {
       </AnimatedCard>
 
       {/* Hashtag Strategy */}
-      <AnimatedCard delay={0.3} className="p-6">
+      <AnimatedCard delay={0.3} className="p-4 sm:p-6">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center shadow-lg">
             <Hash className="w-5 h-5 text-white" />
@@ -198,7 +198,7 @@ export default function Branding() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
           {hashtagCategories.map((cat, i) => (
             <motion.div
               key={i}

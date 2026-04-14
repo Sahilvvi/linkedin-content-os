@@ -55,14 +55,14 @@ export default function Overview({ posts, analysisCount }: OverviewProps) {
     <div className="space-y-8">
       {/* Header */}
       <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-        <h1 className="text-3xl font-bold bg-gradient-to-r from-gray-900 via-blue-800 to-indigo-900 bg-clip-text text-transparent">
+        <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-gray-900 via-blue-800 to-indigo-900 bg-clip-text text-transparent">
           Dashboard Overview
         </h1>
-        <p className="text-gray-500 mt-2">Your LinkedIn content performance at a glance</p>
+        <p className="text-gray-500 mt-1 sm:mt-2 text-sm sm:text-base">Your LinkedIn content performance at a glance</p>
       </motion.div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
         <StatsCard
           title="Total Posts"
           value={posts.length}
@@ -100,13 +100,13 @@ export default function Overview({ posts, analysisCount }: OverviewProps) {
       </div>
 
       {/* Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         {/* Engagement Trend */}
-        <AnimatedCard delay={0.2} className="lg:col-span-2 p-6">
+        <AnimatedCard delay={0.2} className="lg:col-span-2 p-4 sm:p-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-1">Engagement Trend</h3>
           <p className="text-sm text-gray-500 mb-4">Performance across your recent posts</p>
           {engagementData.length > 0 ? (
-            <ResponsiveContainer width="100%" height={280}>
+            <ResponsiveContainer width="100%" height={240}>
               <AreaChart data={trendData}>
                 <defs>
                   <linearGradient id="engGradient" x1="0" y1="0" x2="0" y2="1">
@@ -123,18 +123,18 @@ export default function Overview({ posts, analysisCount }: OverviewProps) {
               </AreaChart>
             </ResponsiveContainer>
           ) : (
-            <div className="h-[280px] flex items-center justify-center text-gray-400">
-              <p>Add posts to see engagement trends</p>
+            <div className="h-[200px] sm:h-[280px] flex items-center justify-center text-gray-400">
+              <p className="text-sm sm:text-base">Add posts to see engagement trends</p>
             </div>
           )}
         </AnimatedCard>
 
         {/* Engagement Breakdown Pie */}
-        <AnimatedCard delay={0.3} className="p-6">
+        <AnimatedCard delay={0.3} className="p-4 sm:p-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-1">Engagement Split</h3>
           <p className="text-sm text-gray-500 mb-4">Likes vs Comments vs Shares</p>
           {totalEngagement > 0 ? (
-            <ResponsiveContainer width="100%" height={280}>
+            <ResponsiveContainer width="100%" height={240}>
               <PieChart>
                 <Pie
                   data={pieData}
@@ -155,8 +155,8 @@ export default function Overview({ posts, analysisCount }: OverviewProps) {
               </PieChart>
             </ResponsiveContainer>
           ) : (
-            <div className="h-[280px] flex items-center justify-center text-gray-400">
-              <p>No engagement data yet</p>
+            <div className="h-[200px] sm:h-[240px] flex items-center justify-center text-gray-400">
+              <p className="text-sm sm:text-base">No engagement data yet</p>
             </div>
           )}
           {totalEngagement > 0 && (
@@ -173,12 +173,12 @@ export default function Overview({ posts, analysisCount }: OverviewProps) {
       </div>
 
       {/* Post Performance Bar Chart + Top Post */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <AnimatedCard delay={0.4} className="lg:col-span-2 p-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+        <AnimatedCard delay={0.4} className="lg:col-span-2 p-4 sm:p-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-1">Post Performance Breakdown</h3>
           <p className="text-sm text-gray-500 mb-4">Likes, comments, and shares per post</p>
           {engagementData.length > 0 ? (
-            <ResponsiveContainer width="100%" height={280}>
+            <ResponsiveContainer width="100%" height={240}>
               <BarChart data={engagementData} barCategoryGap="20%">
                 <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "#9CA3AF" }} />
                 <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "#9CA3AF" }} />
@@ -191,8 +191,8 @@ export default function Overview({ posts, analysisCount }: OverviewProps) {
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <div className="h-[280px] flex items-center justify-center text-gray-400">
-              <p>Add posts to see performance breakdown</p>
+            <div className="h-[200px] sm:h-[240px] flex items-center justify-center text-gray-400">
+              <p className="text-sm sm:text-base">Add posts to see performance breakdown</p>
             </div>
           )}
         </AnimatedCard>
@@ -250,9 +250,9 @@ export default function Overview({ posts, analysisCount }: OverviewProps) {
       </div>
 
       {/* Quick Actions */}
-      <AnimatedCard delay={0.6} className="p-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Strategy Summary</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <AnimatedCard delay={0.6} className="p-4 sm:p-6">
+        <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-3 sm:mb-4">Quick Strategy Summary</h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
           <motion.div
             whileHover={{ scale: 1.02 }}
             className="p-4 rounded-xl bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200"

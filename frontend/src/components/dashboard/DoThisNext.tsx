@@ -35,12 +35,12 @@ export default function DoThisNext({ nextPost, nextPostLoading, onGetSuggestion,
   return (
     <div className="space-y-8">
       {/* Header */}
-      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between">
+      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-gray-900 via-emerald-800 to-teal-900 bg-clip-text text-transparent">
+          <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-gray-900 via-emerald-800 to-teal-900 bg-clip-text text-transparent">
             Do This Next
           </h1>
-          <p className="text-gray-500 mt-2">Your single best next post, powered by AI</p>
+          <p className="text-gray-500 mt-1 sm:mt-2 text-sm sm:text-base">Your single best next post, powered by AI</p>
         </div>
         <Button
           onClick={onGetSuggestion}
@@ -93,7 +93,7 @@ export default function DoThisNext({ nextPost, nextPostLoading, onGetSuggestion,
           >
             <div className="rounded-2xl overflow-hidden shadow-xl border border-emerald-100">
               {/* Gradient Header */}
-              <div className="bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 p-8 text-white relative overflow-hidden">
+              <div className="bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 p-5 sm:p-8 text-white relative overflow-hidden">
                 <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZGVmcz48cGF0dGVybiBpZD0iYSIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBwYXR0ZXJuVHJhbnNmb3JtPSJyb3RhdGUoNDUpIj48cGF0aCBkPSJNLTEwIDMwaDYwdi0ySDEweiIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjAzKSIvPjwvcGF0dGVybj48L2RlZnM+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0idXJsKCNhKSIvPjwvc3ZnPg==')] opacity-50" />
                 <div className="relative">
                   <div className="flex items-center gap-2 mb-4">
@@ -106,7 +106,7 @@ export default function DoThisNext({ nextPost, nextPostLoading, onGetSuggestion,
                 </div>
               </div>
 
-              <div className="bg-white p-8 space-y-8">
+              <div className="bg-white p-5 sm:p-8 space-y-6 sm:space-y-8">
                 {/* Opening Hook */}
                 <div>
                   <div className="flex items-center justify-between mb-3">
@@ -151,7 +151,7 @@ export default function DoThisNext({ nextPost, nextPostLoading, onGetSuggestion,
                 </div>
 
                 {/* Best Time */}
-                <div className="flex items-center gap-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl px-5 py-4 border border-blue-100">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl px-4 sm:px-5 py-3 sm:py-4 border border-blue-100">
                   <div className="w-10 h-10 rounded-xl bg-blue-500 flex items-center justify-center flex-shrink-0">
                     <Clock className="w-5 h-5 text-white" />
                   </div>

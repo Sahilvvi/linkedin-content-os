@@ -43,12 +43,12 @@ export default function ContentIdeas({ ideas, ideasLoading, onGenerate, error }:
   return (
     <div className="space-y-8">
       {/* Header */}
-      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between">
+      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-gray-900 via-amber-800 to-orange-900 bg-clip-text text-transparent">
+          <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-gray-900 via-amber-800 to-orange-900 bg-clip-text text-transparent">
             Content Ideas
           </h1>
-          <p className="text-gray-500 mt-2">AI-generated content ideas based on your analysis</p>
+          <p className="text-gray-500 mt-1 sm:mt-2 text-sm sm:text-base">AI-generated content ideas based on your analysis</p>
         </div>
         <Button
           onClick={onGenerate}

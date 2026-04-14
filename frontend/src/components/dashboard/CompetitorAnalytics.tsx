@@ -132,12 +132,12 @@ export default function CompetitorAnalytics() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between">
+      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-gray-900 via-purple-800 to-indigo-900 bg-clip-text text-transparent">
+          <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-gray-900 via-purple-800 to-indigo-900 bg-clip-text text-transparent">
             Competitor Analytics
           </h1>
-          <p className="text-gray-500 mt-2">Analyze competitor strategies and find opportunities</p>
+          <p className="text-gray-500 mt-1 sm:mt-2 text-sm sm:text-base">Analyze competitor strategies and find opportunities</p>
         </div>
         <Button
           onClick={() => setShowAddForm(!showAddForm)}
@@ -189,9 +189,9 @@ export default function CompetitorAnalytics() {
           </Button>
         </AnimatedCard>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-6">
           {/* Competitor Sidebar */}
-          <div className="space-y-3">
+          <div className="lg:col-span-1 flex lg:flex-col gap-3 overflow-x-auto lg:overflow-x-visible pb-2 lg:pb-0">
             {competitors.map((comp, i) => (
               <motion.div
                 key={i}
@@ -224,12 +224,12 @@ export default function CompetitorAnalytics() {
           </div>
 
           {/* Competitor Detail */}
-          <div className="lg:col-span-3 space-y-6">
+          <div className="lg:col-span-3 space-y-4 sm:space-y-6">
             {selected ? (
               <>
                 {/* Add Post to Competitor */}
-                <AnimatedCard className="p-6">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                <AnimatedCard className="p-4 sm:p-6">
+                  <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-4">
                     Add {selected.name}&apos;s Posts
                   </h3>
                   <Textarea
@@ -239,7 +239,7 @@ export default function CompetitorAnalytics() {
                     rows={3}
                     className="mb-3"
                   />
-                  <div className="grid grid-cols-3 gap-3 mb-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
                     <Input type="number" placeholder="Likes" value={compPostLikes} onChange={(e) => setCompPostLikes(e.target.value)} />
                     <Input type="number" placeholder="Comments" value={compPostComments} onChange={(e) => setCompPostComments(e.target.value)} />
                     <Input type="number" placeholder="Shares" value={compPostShares} onChange={(e) => setCompPostShares(e.target.value)} />
@@ -294,9 +294,9 @@ export default function CompetitorAnalytics() {
                 {compAnalysis && !analyzing && (
                   <>
                     {/* Charts */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <AnimatedCard className="p-6">
-                        <h3 className="text-lg font-semibold text-gray-900 mb-4">Post Performance</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                      <AnimatedCard className="p-4 sm:p-6">
+                        <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-4">Post Performance</h3>
                         <ResponsiveContainer width="100%" height={250}>
                           <BarChart data={compPostData} barCategoryGap="15%">
                             <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#9CA3AF" }} />
@@ -309,8 +309,8 @@ export default function CompetitorAnalytics() {
                         </ResponsiveContainer>
                       </AnimatedCard>
 
-                      <AnimatedCard className="p-6">
-                        <h3 className="text-lg font-semibold text-gray-900 mb-4">Content Mix</h3>
+                      <AnimatedCard className="p-4 sm:p-6">
+                        <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-4">Content Mix</h3>
                         <ResponsiveContainer width="100%" height={200}>
                           <PieChart>
                             <Pie data={compAnalysis.contentMix} cx="50%" cy="50%" innerRadius={50} outerRadius={80} paddingAngle={4} dataKey="percentage" nameKey="type">
@@ -333,13 +333,13 @@ export default function CompetitorAnalytics() {
                     </div>
 
                     {/* Strategy Insights */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <AnimatedCard className="p-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                      <AnimatedCard className="p-4 sm:p-6">
                         <div className="flex items-center gap-2 mb-4">
                           <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center">
                             <Eye className="w-4 h-4 text-white" />
                           </div>
-                          <h3 className="text-lg font-semibold text-gray-900">Their Strategy</h3>
+                          <h3 className="text-base sm:text-lg font-semibold text-gray-900">Their Strategy</h3>
                         </div>
                         <ul className="space-y-2">
                           {compAnalysis.strategy.map((s, i) => (
@@ -351,8 +351,8 @@ export default function CompetitorAnalytics() {
                         </ul>
                       </AnimatedCard>
 
-                      <div className="space-y-6">
-                        <AnimatedCard className="p-6">
+                      <div className="space-y-4 sm:space-y-6">
+                        <AnimatedCard className="p-4 sm:p-6">
                           <div className="flex items-center gap-2 mb-3">
                             <div className="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center">
                               <Sparkles className="w-4 h-4 text-white" />
@@ -368,7 +368,7 @@ export default function CompetitorAnalytics() {
                           </ul>
                         </AnimatedCard>
 
-                        <AnimatedCard className="p-6">
+                        <AnimatedCard className="p-4 sm:p-6">
                           <div className="flex items-center gap-2 mb-3">
                             <div className="w-8 h-8 rounded-lg bg-red-500 flex items-center justify-center">
                               <TrendingUp className="w-4 h-4 text-white" />
