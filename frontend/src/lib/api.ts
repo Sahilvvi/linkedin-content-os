@@ -1,4 +1,4 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "/api";
 
 interface FetchOptions extends RequestInit {
   token?: string;
@@ -114,5 +114,33 @@ export const aiAPI = {
       method: "POST",
       token,
       body: JSON.stringify({ niche }),
+    }),
+};
+
+// LinkedIn
+export const linkedinAPI = {
+  getAuthUrl: (token: string) =>
+    fetchAPI("/linkedin/auth-url", { token }),
+
+  callback: (token: string, code: string, state: string) =>
+    fetchAPI("/linkedin/callback", {
+      method: "POST",
+      token,
+      body: JSON.stringify({ code, state }),
+    }),
+
+  getStatus: (token: string) =>
+    fetchAPI("/linkedin/status", { token }),
+
+  syncPosts: (token: string) =>
+    fetchAPI("/linkedin/sync-posts", {
+      method: "POST",
+      token,
+    }),
+
+  disconnect: (token: string) =>
+    fetchAPI("/linkedin/disconnect", {
+      method: "POST",
+      token,
     }),
 };

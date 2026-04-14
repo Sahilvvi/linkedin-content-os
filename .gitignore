@@ -25,3 +25,4 @@ generated/
 # Misc
 *.log
 npm-debug.log*
+frontend/tsconfig.tsbuildinfo

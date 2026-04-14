@@ -8,6 +8,10 @@ interface User {
   email: string;
   name: string | null;
   niche: string | null;
+  linkedinId: string | null;
+  linkedinProfileUrl: string | null;
+  linkedinProfilePic: string | null;
+  linkedinHeadline: string | null;
   createdAt: string;
 }
 
