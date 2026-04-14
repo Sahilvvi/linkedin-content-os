@@ -7,14 +7,8 @@ import { postsAPI, aiAPI } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { motion, AnimatePresence } from "framer-motion";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-  import {
   BarChart3,
   Plus,
   Lightbulb,
@@ -26,13 +20,28 @@ import {
   MessageSquare,
   Share2,
   Trash2,
-  RefreshCw,
   User,
   FileText,
-  Sparkles,
   Link,
   Check,
+  Home,
+  Users,
+  PenTool,
+  Award,
+  Settings,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
+
+// Dashboard components
+import Overview from "@/components/dashboard/Overview";
+import Analytics from "@/components/dashboard/Analytics";
+import CompetitorAnalytics from "@/components/dashboard/CompetitorAnalytics";
+import ContentIdeas from "@/components/dashboard/ContentIdeas";
+import DoThisNext from "@/components/dashboard/DoThisNext";
+import ContentCreation from "@/components/dashboard/ContentCreation";
+import Branding from "@/components/dashboard/Branding";
+import { AnimatedCard } from "@/components/dashboard/AnimatedCard";
 
 interface Post {
   id: string;
@@ -74,23 +83,25 @@ interface NextPostSuggestion {
   best_time_to_post: string;
 }
 
-type TabType = "posts" | "analysis" | "generate" | "next-post" | "settings";
+type TabType = "overview" | "posts" | "analytics" | "competitors" | "ideas" | "next-post" | "creation" | "branding" | "settings";
 
 export default function DashboardPage() {
   const { user, token, loading: authLoading, logout, updateUser } = useAuth();
   const router = useRouter();
 
-  const [activeTab, setActiveTab] = useState<TabType>("posts");
+  const [activeTab, setActiveTab] = useState<TabType>("overview");
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [posts, setPosts] = useState<Post[]>([]);
   const [postsLoading, setPostsLoading] = useState(false);
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
   const [analysisLoading, setAnalysisLoading] = useState(false);
+  const [analysisCount, setAnalysisCount] = useState(0);
   const [ideas, setIdeas] = useState<ContentIdea[]>([]);
   const [ideasLoading, setIdeasLoading] = useState(false);
   const [nextPost, setNextPost] = useState<NextPostSuggestion | null>(null);
   const [nextPostLoading, setNextPostLoading] = useState(false);
 
-  // LinkedIn profile input
+  // LinkedIn profile
   const [linkedinUrl, setLinkedinUrl] = useState("");
   const [linkedinSaved, setLinkedinSaved] = useState(false);
 
@@ -146,7 +157,6 @@ export default function DashboardPage() {
     if (!token || !postContent.trim()) return;
     setPostSubmitting(true);
     setError("");
-
     try {
       await postsAPI.create(token, {
         content: postContent,
@@ -181,11 +191,11 @@ export default function DashboardPage() {
     if (!token) return;
     setAnalysisLoading(true);
     setError("");
-
     try {
       const data = await aiAPI.analyze(token);
       setAnalysis(data.analysis.result);
-      setActiveTab("analysis");
+      setAnalysisCount((c) => c + 1);
+      setActiveTab("analytics");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Analysis failed");
     } finally {
@@ -197,11 +207,10 @@ export default function DashboardPage() {
     if (!token) return;
     setIdeasLoading(true);
     setError("");
-
     try {
       const data = await aiAPI.generate(token, user?.niche || undefined);
       setIdeas(data.ideas.ideas || data.ideas);
-      setActiveTab("generate");
+      setActiveTab("ideas");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Generation failed");
     } finally {
@@ -213,7 +222,6 @@ export default function DashboardPage() {
     if (!token) return;
     setNextPostLoading(true);
     setError("");
-
     try {
       const data = await aiAPI.nextPost(token, user?.niche || undefined);
       setNextPost(data.suggestion);
@@ -239,8 +247,15 @@ export default function DashboardPage() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-blue-50">
+        <motion.div
+          animate={{ rotate: 360 }}
+          transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+        >
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-xl">
+            <Zap className="w-8 h-8 text-white" />
+          </div>
+        </motion.div>
       </div>
     );
   }
@@ -248,734 +263,377 @@ export default function DashboardPage() {
   if (!user) return null;
 
   const sidebarItems = [
-    { id: "posts" as TabType, label: "Posts", icon: FileText },
-    { id: "analysis" as TabType, label: "Analysis", icon: BarChart3 },
-    { id: "generate" as TabType, label: "Content Ideas", icon: Lightbulb },
-    { id: "next-post" as TabType, label: "Do This Next", icon: Target },
-    { id: "settings" as TabType, label: "Settings", icon: User },
+    { id: "overview" as TabType, label: "Overview", icon: Home, gradient: "from-blue-500 to-blue-600" },
+    { id: "posts" as TabType, label: "Posts", icon: FileText, gradient: "from-indigo-500 to-indigo-600" },
+    { id: "analytics" as TabType, label: "My Analytics", icon: BarChart3, gradient: "from-purple-500 to-purple-600" },
+    { id: "competitors" as TabType, label: "Competitors", icon: Users, gradient: "from-pink-500 to-rose-600" },
+    { id: "ideas" as TabType, label: "Content Ideas", icon: Lightbulb, gradient: "from-amber-500 to-orange-600" },
+    { id: "next-post" as TabType, label: "Do This Next", icon: Target, gradient: "from-emerald-500 to-teal-600" },
+    { id: "creation" as TabType, label: "Create Content", icon: PenTool, gradient: "from-rose-500 to-pink-600" },
+    { id: "branding" as TabType, label: "Branding", icon: Award, gradient: "from-cyan-500 to-blue-600" },
+    { id: "settings" as TabType, label: "Settings", icon: Settings, gradient: "from-gray-500 to-gray-600" },
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
-      {/* Sidebar */}
-      <aside className="w-64 bg-white border-r min-h-screen p-4 flex flex-col">
-        <div className="flex items-center gap-2 mb-8 px-2">
-          <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-            <Zap className="w-5 h-5 text-white" />
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/30 to-indigo-50/20 flex">
+      {/* Premium Sidebar */}
+      <motion.aside
+        initial={false}
+        animate={{ width: sidebarCollapsed ? 80 : 260 }}
+        transition={{ duration: 0.3 }}
+        className="bg-white/80 backdrop-blur-xl border-r border-gray-200/50 min-h-screen flex flex-col shadow-xl relative z-10"
+      >
+        {/* Logo */}
+        <div className="p-4 border-b border-gray-100">
+          <div className="flex items-center gap-3 px-2">
+            <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-200 flex-shrink-0">
+              <Zap className="w-6 h-6 text-white" />
+            </div>
+            <AnimatePresence>
+              {!sidebarCollapsed && (
+                <motion.span
+                  initial={{ opacity: 0, width: 0 }}
+                  animate={{ opacity: 1, width: "auto" }}
+                  exit={{ opacity: 0, width: 0 }}
+                  className="text-lg font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent whitespace-nowrap overflow-hidden"
+                >
+                  Content OS
+                </motion.span>
+              )}
+            </AnimatePresence>
           </div>
-          <span className="text-lg font-bold text-gray-900">Content OS</span>
         </div>
 
-        <nav className="space-y-1 flex-1">
+        {/* Collapse Toggle */}
+        <button
+          onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+          className="absolute -right-3 top-16 w-6 h-6 bg-white border border-gray-200 rounded-full flex items-center justify-center shadow-sm hover:shadow-md transition-shadow z-20"
+        >
+          {sidebarCollapsed ? <ChevronRight className="w-3 h-3 text-gray-600" /> : <ChevronLeft className="w-3 h-3 text-gray-600" />}
+        </button>
+
+        {/* Nav Items */}
+        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
           {sidebarItems.map((item) => (
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
                 activeTab === item.id
-                  ? "bg-blue-50 text-blue-700"
-                  : "text-gray-600 hover:bg-gray-100"
+                  ? `bg-gradient-to-r ${item.gradient} text-white shadow-lg`
+                  : "text-gray-600 hover:bg-gray-100/80"
               }`}
+              title={sidebarCollapsed ? item.label : undefined}
             >
-              <item.icon className="w-5 h-5" />
-              {item.label}
+              <item.icon className={`w-5 h-5 flex-shrink-0 ${activeTab === item.id ? "" : ""}`} />
+              <AnimatePresence>
+                {!sidebarCollapsed && (
+                  <motion.span
+                    initial={{ opacity: 0, width: 0 }}
+                    animate={{ opacity: 1, width: "auto" }}
+                    exit={{ opacity: 0, width: 0 }}
+                    className="whitespace-nowrap overflow-hidden"
+                  >
+                    {item.label}
+                  </motion.span>
+                )}
+              </AnimatePresence>
             </button>
           ))}
         </nav>
 
-        <div className="border-t pt-4 mt-4">
-          <div className="px-3 py-2 text-sm text-gray-600 truncate">
-            {user.email}
+        {/* User Section */}
+        <div className="border-t border-gray-100 p-3">
+          <div className={`px-3 py-2 ${sidebarCollapsed ? "text-center" : ""}`}>
+            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white font-bold text-xs mx-auto mb-1">
+              {user.email.charAt(0).toUpperCase()}
+            </div>
+            {!sidebarCollapsed && (
+              <p className="text-xs text-gray-500 truncate mt-1">{user.email}</p>
+            )}
           </div>
           <button
             onClick={logout}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-medium text-gray-500 hover:bg-red-50 hover:text-red-600 transition-colors"
+            title="Log Out"
           >
-            <LogOut className="w-5 h-5" />
-            Log Out
+            <LogOut className="w-4 h-4 flex-shrink-0" />
+            {!sidebarCollapsed && <span>Log Out</span>}
           </button>
         </div>
-      </aside>
+      </motion.aside>
 
       {/* Main Content */}
       <main className="flex-1 p-8 overflow-auto">
-        <div className="max-w-5xl mx-auto">
-          {error && (
-            <div className="mb-6 p-4 text-sm text-red-600 bg-red-50 rounded-lg border border-red-100">
-              {error}
-              <button
-                onClick={() => setError("")}
-                className="ml-2 text-red-400 hover:text-red-600"
-              >
-                Dismiss
-              </button>
-            </div>
-          )}
-
-          {/* Posts Tab */}
-          {activeTab === "posts" && (
-            <div>
-              <div className="flex items-center justify-between mb-6">
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">Your Posts</h1>
-                  <p className="text-gray-500 mt-1">
-                    Add your LinkedIn posts to analyze and generate content
-                  </p>
-                </div>
-                <div className="flex gap-3">
-                  <Button
-                    variant="outline"
-                    onClick={handleAnalyze}
-                    disabled={analysisLoading || posts.length === 0}
-                  >
-                    {analysisLoading ? (
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    ) : (
-                      <BarChart3 className="w-4 h-4 mr-2" />
-                    )}
-                    Analyze Content
-                  </Button>
-                  <Button onClick={() => setShowPostForm(!showPostForm)}>
-                    <Plus className="w-4 h-4 mr-2" />
-                    Add Post
-                  </Button>
-                </div>
-              </div>
-
-              {/* LinkedIn Profile URL Input */}
-              <Card className="mb-6 border-blue-100 bg-gradient-to-r from-blue-50 to-indigo-50">
-                <CardContent className="p-5">
-                  <div className="flex items-center gap-2 mb-3">
-                    <Link className="w-5 h-5 text-blue-600" />
-                    <h3 className="font-semibold text-gray-900">LinkedIn Profile</h3>
-                  </div>
-                  <p className="text-sm text-gray-600 mb-3">
-                    Paste your LinkedIn profile URL to connect your account
-                  </p>
-                  <div className="flex gap-3">
-                    <Input
-                      placeholder="https://www.linkedin.com/in/your-profile"
-                      value={linkedinUrl}
-                      onChange={(e) => {
-                        setLinkedinUrl(e.target.value);
-                        setLinkedinSaved(false);
-                      }}
-                      className="flex-1 bg-white"
-                    />
-                    <Button
-                      onClick={() => {
-                        if (linkedinUrl.trim()) {
-                          setLinkedinSaved(true);
-                        }
-                      }}
-                      disabled={!linkedinUrl.trim() || linkedinSaved}
-                      variant={linkedinSaved ? "outline" : "default"}
-                    >
-                      {linkedinSaved ? (
-                        <>
-                          <Check className="w-4 h-4 mr-2 text-green-600" />
-                          Saved
-                        </>
-                      ) : (
-                        "Save Profile"
-                      )}
-                    </Button>
-                  </div>
-                  {linkedinSaved && (
-                    <p className="text-xs text-green-600 mt-2 flex items-center gap-1">
-                      <Check className="w-3 h-3" />
-                      Profile linked! Add your posts below manually or use Analyze Content to get insights.
-                    </p>
-                  )}
-                </CardContent>
-              </Card>
-
-              {/* Add Post Form */}
-              {showPostForm && (
-                <Card className="mb-6 border-blue-200 shadow-md">
-                  <CardHeader>
-                    <CardTitle className="text-lg">Add a LinkedIn Post</CardTitle>
-                    <CardDescription>
-                      Paste your LinkedIn post content and engagement metrics
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <form onSubmit={handleAddPost} className="space-y-4">
-                      <Textarea
-                        placeholder="Paste your LinkedIn post content here..."
-                        value={postContent}
-                        onChange={(e) => setPostContent(e.target.value)}
-                        rows={5}
-                        required
-                      />
-                      <div className="grid grid-cols-3 gap-4">
-                        <div>
-                          <label className="text-sm font-medium text-gray-700 mb-1 block">
-                            Likes
-                          </label>
-                          <Input
-                            type="number"
-                            placeholder="0"
-                            value={postLikes}
-                            onChange={(e) => setPostLikes(e.target.value)}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-gray-700 mb-1 block">
-                            Comments
-                          </label>
-                          <Input
-                            type="number"
-                            placeholder="0"
-                            value={postComments}
-                            onChange={(e) => setPostComments(e.target.value)}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-gray-700 mb-1 block">
-                            Shares
-                          </label>
-                          <Input
-                            type="number"
-                            placeholder="0"
-                            value={postShares}
-                            onChange={(e) => setPostShares(e.target.value)}
-                          />
-                        </div>
-                      </div>
-                      <div className="flex gap-3">
-                        <Button type="submit" disabled={postSubmitting}>
-                          {postSubmitting ? (
-                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                          ) : null}
-                          Save Post
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          onClick={() => setShowPostForm(false)}
-                        >
-                          Cancel
-                        </Button>
-                      </div>
-                    </form>
-                  </CardContent>
-                </Card>
+        <div className="max-w-6xl mx-auto">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.3 }}
+            >
+              {/* Overview Tab */}
+              {activeTab === "overview" && (
+                <Overview posts={posts} analysisCount={analysisCount} />
               )}
 
-              {/* Posts List */}
-              {postsLoading ? (
-                <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
-                </div>
-              ) : posts.length === 0 ? (
-                <Card className="border-dashed">
-                  <CardContent className="py-12 text-center">
-                    <FileText className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-                    <h3 className="text-lg font-medium text-gray-900 mb-2">
-                      No posts yet
-                    </h3>
-                    <p className="text-gray-500 mb-4">
-                      Add your LinkedIn posts to get started with AI analysis
-                    </p>
-                    <Button onClick={() => setShowPostForm(true)}>
-                      <Plus className="w-4 h-4 mr-2" />
-                      Add Your First Post
-                    </Button>
-                  </CardContent>
-                </Card>
-              ) : (
-                <div className="space-y-4">
-                  {posts.map((post) => (
-                    <Card key={post.id} className="hover:shadow-md transition-shadow">
-                      <CardContent className="p-5">
-                        <p className="text-gray-800 whitespace-pre-wrap mb-4 leading-relaxed">
-                          {post.content.length > 300
-                            ? post.content.slice(0, 300) + "..."
-                            : post.content}
-                        </p>
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-4 text-sm text-gray-500">
-                            <span className="flex items-center gap-1">
-                              <ThumbsUp className="w-4 h-4" /> {post.likes}
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <MessageSquare className="w-4 h-4" /> {post.comments}
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <Share2 className="w-4 h-4" /> {post.shares}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs text-gray-400">
-                              {new Date(post.createdAt).toLocaleDateString()}
-                            </span>
-                            <button
-                              onClick={() => handleDeletePost(post.id)}
-                              className="p-1.5 text-gray-400 hover:text-red-500 rounded transition-colors"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Analysis Tab */}
-          {activeTab === "analysis" && (
-            <div>
-              <div className="flex items-center justify-between mb-6">
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    Content Analysis
-                  </h1>
-                  <p className="text-gray-500 mt-1">
-                    AI-powered insights from your LinkedIn posts
-                  </p>
-                </div>
-                <Button
-                  onClick={handleAnalyze}
-                  disabled={analysisLoading || posts.length === 0}
-                >
-                  {analysisLoading ? (
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  ) : (
-                    <RefreshCw className="w-4 h-4 mr-2" />
-                  )}
-                  {analysis ? "Re-analyze" : "Run Analysis"}
-                </Button>
-              </div>
-
-              {analysisLoading ? (
-                <div className="flex flex-col items-center justify-center py-16">
-                  <Loader2 className="w-8 h-8 animate-spin text-blue-600 mb-4" />
-                  <p className="text-gray-500">Analyzing your content...</p>
-                </div>
-              ) : !analysis ? (
-                <Card className="border-dashed">
-                  <CardContent className="py-12 text-center">
-                    <BarChart3 className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-                    <h3 className="text-lg font-medium text-gray-900 mb-2">
-                      No analysis yet
-                    </h3>
-                    <p className="text-gray-500 mb-4">
-                      Add posts and run an analysis to see insights
-                    </p>
-                    <Button
-                      onClick={handleAnalyze}
-                      disabled={posts.length === 0}
-                    >
-                      <BarChart3 className="w-4 h-4 mr-2" />
-                      Run Analysis
-                    </Button>
-                  </CardContent>
-                </Card>
-              ) : (
+              {/* Posts Tab */}
+              {activeTab === "posts" && (
                 <div className="space-y-6">
-                  {/* Summary Cards */}
-                  {analysis.engagement_summary && (
-                    <div className="grid grid-cols-3 gap-4">
-                      <Card>
-                        <CardContent className="p-5 text-center">
-                          <p className="text-3xl font-bold text-blue-600">
-                            {analysis.engagement_summary.total_posts}
-                          </p>
-                          <p className="text-sm text-gray-500 mt-1">Total Posts</p>
-                        </CardContent>
-                      </Card>
-                      <Card>
-                        <CardContent className="p-5 text-center">
-                          <p className="text-3xl font-bold text-green-600">
-                            {Math.round(analysis.engagement_summary.avg_likes)}
-                          </p>
-                          <p className="text-sm text-gray-500 mt-1">Avg Likes</p>
-                        </CardContent>
-                      </Card>
-                      <Card>
-                        <CardContent className="p-5 text-center">
-                          <p className="text-3xl font-bold text-purple-600">
-                            {Math.round(analysis.engagement_summary.avg_comments)}
-                          </p>
-                          <p className="text-sm text-gray-500 mt-1">Avg Comments</p>
-                        </CardContent>
-                      </Card>
+                  <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between">
+                    <div>
+                      <h1 className="text-3xl font-bold bg-gradient-to-r from-gray-900 via-indigo-800 to-blue-900 bg-clip-text text-transparent">
+                        Your Posts
+                      </h1>
+                      <p className="text-gray-500 mt-2">Add your LinkedIn posts to analyze and generate content</p>
                     </div>
-                  )}
-
-                  <div className="grid md:grid-cols-2 gap-6">
-                    {/* Winning Patterns */}
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="text-lg text-green-700 flex items-center gap-2">
-                          <Sparkles className="w-5 h-5" />
-                          Winning Patterns
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <ul className="space-y-2">
-                          {analysis.winning_patterns.map((p, i) => (
-                            <li key={i} className="flex items-start gap-2 text-sm">
-                              <span className="text-green-500 mt-0.5">&#8226;</span>
-                              <span>{p}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </CardContent>
-                    </Card>
-
-                    {/* Losing Patterns */}
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="text-lg text-red-700 flex items-center gap-2">
-                          <Target className="w-5 h-5" />
-                          Areas to Improve
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <ul className="space-y-2">
-                          {analysis.losing_patterns.map((p, i) => (
-                            <li key={i} className="flex items-start gap-2 text-sm">
-                              <span className="text-red-500 mt-0.5">&#8226;</span>
-                              <span>{p}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </CardContent>
-                    </Card>
-
-                    {/* Hook Styles */}
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="text-lg flex items-center gap-2">
-                          <Zap className="w-5 h-5 text-yellow-500" />
-                          Best Hook Styles
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <ul className="space-y-2">
-                          {analysis.hook_styles.map((h, i) => (
-                            <li key={i} className="flex items-start gap-2 text-sm">
-                              <span className="text-yellow-500 mt-0.5">&#8226;</span>
-                              <span>{h}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </CardContent>
-                    </Card>
-
-                    {/* Recommendations */}
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="text-lg flex items-center gap-2">
-                          <Lightbulb className="w-5 h-5 text-blue-500" />
-                          Recommendations
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <ul className="space-y-2">
-                          {analysis.recommendations.map((r, i) => (
-                            <li key={i} className="flex items-start gap-2 text-sm">
-                              <span className="text-blue-500 mt-0.5">&#8226;</span>
-                              <span>{r}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </CardContent>
-                    </Card>
-                  </div>
-
-                  {/* Content Types */}
-                  {analysis.content_types && analysis.content_types.length > 0 && (
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="text-lg">Content Type Performance</CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="flex flex-wrap gap-3">
-                          {analysis.content_types.map((ct, i) => (
-                            <div
-                              key={i}
-                              className={`px-4 py-2 rounded-full text-sm font-medium ${
-                                ct.performance === "high"
-                                  ? "bg-green-100 text-green-700"
-                                  : ct.performance === "medium"
-                                  ? "bg-yellow-100 text-yellow-700"
-                                  : "bg-gray-100 text-gray-700"
-                              }`}
-                            >
-                              {ct.type}: {ct.performance}
-                            </div>
-                          ))}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Generate Tab */}
-          {activeTab === "generate" && (
-            <div>
-              <div className="flex items-center justify-between mb-6">
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    Content Ideas
-                  </h1>
-                  <p className="text-gray-500 mt-1">
-                    AI-generated content ideas based on your analysis
-                  </p>
-                </div>
-                <Button
-                  onClick={handleGenerate}
-                  disabled={ideasLoading}
-                >
-                  {ideasLoading ? (
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  ) : (
-                    <Lightbulb className="w-4 h-4 mr-2" />
-                  )}
-                  Generate Ideas
-                </Button>
-              </div>
-
-              {ideasLoading ? (
-                <div className="flex flex-col items-center justify-center py-16">
-                  <Loader2 className="w-8 h-8 animate-spin text-blue-600 mb-4" />
-                  <p className="text-gray-500">Generating content ideas...</p>
-                </div>
-              ) : ideas.length === 0 ? (
-                <Card className="border-dashed">
-                  <CardContent className="py-12 text-center">
-                    <Lightbulb className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-                    <h3 className="text-lg font-medium text-gray-900 mb-2">
-                      No ideas generated yet
-                    </h3>
-                    <p className="text-gray-500 mb-4">
-                      Run an analysis first, then generate content ideas
-                    </p>
-                    <Button onClick={handleGenerate} disabled={ideasLoading}>
-                      <Lightbulb className="w-4 h-4 mr-2" />
-                      Generate Ideas
-                    </Button>
-                  </CardContent>
-                </Card>
-              ) : (
-                <div className="grid md:grid-cols-2 gap-4">
-                  {ideas.map((idea, i) => (
-                    <Card key={i} className="hover:shadow-md transition-shadow">
-                      <CardHeader className="pb-3">
-                        <div className="flex items-center justify-between">
-                          <span
-                            className={`px-2.5 py-1 rounded-full text-xs font-medium ${
-                              idea.estimated_engagement === "high"
-                                ? "bg-green-100 text-green-700"
-                                : "bg-yellow-100 text-yellow-700"
-                            }`}
-                          >
-                            {idea.estimated_engagement} engagement
-                          </span>
-                          <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
-                            {idea.content_type}
-                          </span>
-                        </div>
-                        <CardTitle className="text-base mt-2">
-                          {idea.title}
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="space-y-3">
-                          <div>
-                            <p className="text-xs font-medium text-gray-500 uppercase mb-1">
-                              Hook
-                            </p>
-                            <p className="text-sm font-medium text-gray-800 italic">
-                              &ldquo;{idea.hook}&rdquo;
-                            </p>
-                          </div>
-                          <div>
-                            <p className="text-xs font-medium text-gray-500 uppercase mb-1">
-                              Outline
-                            </p>
-                            <p className="text-sm text-gray-600">
-                              {idea.outline}
-                            </p>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Next Post Tab */}
-          {activeTab === "next-post" && (
-            <div>
-              <div className="flex items-center justify-between mb-6">
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    Do This Next
-                  </h1>
-                  <p className="text-gray-500 mt-1">
-                    Your single best next post, powered by AI
-                  </p>
-                </div>
-                <Button
-                  onClick={handleNextPost}
-                  disabled={nextPostLoading}
-                >
-                  {nextPostLoading ? (
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  ) : (
-                    <Target className="w-4 h-4 mr-2" />
-                  )}
-                  Get Suggestion
-                </Button>
-              </div>
-
-              {nextPostLoading ? (
-                <div className="flex flex-col items-center justify-center py-16">
-                  <Loader2 className="w-8 h-8 animate-spin text-blue-600 mb-4" />
-                  <p className="text-gray-500">
-                    Crafting your perfect next post...
-                  </p>
-                </div>
-              ) : !nextPost ? (
-                <Card className="border-dashed">
-                  <CardContent className="py-12 text-center">
-                    <Target className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-                    <h3 className="text-lg font-medium text-gray-900 mb-2">
-                      No suggestion yet
-                    </h3>
-                    <p className="text-gray-500 mb-4">
-                      Run an analysis first, then get your next post suggestion
-                    </p>
-                    <Button
-                      onClick={handleNextPost}
-                      disabled={nextPostLoading}
-                    >
-                      <Target className="w-4 h-4 mr-2" />
-                      Get Suggestion
-                    </Button>
-                  </CardContent>
-                </Card>
-              ) : (
-                <div className="space-y-6">
-                  {/* Main suggestion card */}
-                  <Card className="border-blue-200 shadow-lg">
-                    <CardHeader className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-t-lg">
-                      <div className="flex items-center gap-2 mb-2">
-                        <Sparkles className="w-5 h-5 text-blue-600" />
-                        <span className="text-sm font-medium text-blue-600">
-                          YOUR NEXT POST
-                        </span>
-                      </div>
-                      <CardTitle className="text-xl">
-                        {nextPost.content_idea}
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="pt-6 space-y-6">
-                      <div>
-                        <h4 className="text-sm font-semibold text-gray-500 uppercase mb-2">
-                          Opening Hook (Copy & Paste)
-                        </h4>
-                        <div className="bg-gray-50 p-4 rounded-lg border">
-                          <p className="text-lg font-medium text-gray-800 italic">
-                            &ldquo;{nextPost.hook}&rdquo;
-                          </p>
-                        </div>
-                      </div>
-
-                      <div>
-                        <h4 className="text-sm font-semibold text-gray-500 uppercase mb-2">
-                          Post Structure
-                        </h4>
-                        <p className="text-gray-700 whitespace-pre-wrap leading-relaxed">
-                          {nextPost.structure}
-                        </p>
-                      </div>
-
-                      <div>
-                        <h4 className="text-sm font-semibold text-gray-500 uppercase mb-2">
-                          Why This Will Work
-                        </h4>
-                        <p className="text-gray-600 leading-relaxed">
-                          {nextPost.reasoning}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-2 text-sm text-gray-500 bg-gray-50 px-4 py-3 rounded-lg">
-                        <RefreshCw className="w-4 h-4" />
-                        Best time to post: {nextPost.best_time_to_post}
-                      </div>
-                    </CardContent>
-                  </Card>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Settings Tab */}
-          {activeTab === "settings" && (
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900 mb-6">Settings</h1>
-              <Card className="max-w-lg">
-                <CardHeader>
-                  <CardTitle className="text-lg">Profile</CardTitle>
-                  <CardDescription>
-                    Set your name and niche for better AI recommendations
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <form onSubmit={handleSaveSettings} className="space-y-4">
-                    <div className="space-y-2">
-                      <label className="text-sm font-medium text-gray-700">
-                        Name
-                      </label>
-                      <Input
-                        value={settingsName}
-                        onChange={(e) => setSettingsName(e.target.value)}
-                        placeholder="Your name"
-                      />
+                    <div className="flex gap-3">
+                      <Button
+                        variant="outline"
+                        onClick={handleAnalyze}
+                        disabled={analysisLoading || posts.length === 0}
+                        className="rounded-xl border-gray-200"
+                      >
+                        {analysisLoading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <BarChart3 className="w-4 h-4 mr-2" />}
+                        Analyze
+                      </Button>
+                      <Button
+                        onClick={() => setShowPostForm(!showPostForm)}
+                        className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 rounded-xl shadow-lg shadow-blue-200"
+                      >
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add Post
+                      </Button>
                     </div>
-                    <div className="space-y-2">
-                      <label className="text-sm font-medium text-gray-700">
-                        Niche / Industry
-                      </label>
+                  </motion.div>
+
+                  {/* LinkedIn Profile URL */}
+                  <AnimatedCard className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-100 p-5">
+                    <div className="flex items-center gap-2 mb-3">
+                      <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
+                        <Link className="w-4 h-4 text-white" />
+                      </div>
+                      <h3 className="font-semibold text-gray-900">LinkedIn Profile</h3>
+                    </div>
+                    <p className="text-sm text-gray-600 mb-3">Paste your LinkedIn profile URL to connect your account</p>
+                    <div className="flex gap-3">
                       <Input
-                        value={settingsNiche}
-                        onChange={(e) => setSettingsNiche(e.target.value)}
-                        placeholder="e.g. SaaS, Marketing, AI, Fintech"
+                        placeholder="https://www.linkedin.com/in/your-profile"
+                        value={linkedinUrl}
+                        onChange={(e) => { setLinkedinUrl(e.target.value); setLinkedinSaved(false); }}
+                        className="flex-1 bg-white"
                       />
-                      <p className="text-xs text-gray-500">
-                        This helps the AI generate more relevant content ideas
+                      <Button
+                        onClick={() => { if (linkedinUrl.trim()) setLinkedinSaved(true); }}
+                        disabled={!linkedinUrl.trim() || linkedinSaved}
+                        variant={linkedinSaved ? "outline" : "default"}
+                        className={linkedinSaved ? "border-emerald-200 text-emerald-700" : "bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl"}
+                      >
+                        {linkedinSaved ? <><Check className="w-4 h-4 mr-2" /> Saved</> : "Save Profile"}
+                      </Button>
+                    </div>
+                    {linkedinSaved && (
+                      <p className="text-xs text-emerald-600 mt-2 flex items-center gap-1">
+                        <Check className="w-3 h-3" /> Profile linked! Add your posts below.
                       </p>
+                    )}
+                  </AnimatedCard>
+
+                  {error && (
+                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-4 bg-red-50 border border-red-100 rounded-xl text-red-600 text-sm">
+                      {error}
+                      <button onClick={() => setError("")} className="ml-2 text-red-400 hover:text-red-600">Dismiss</button>
+                    </motion.div>
+                  )}
+
+                  {/* Add Post Form */}
+                  <AnimatePresence>
+                    {showPostForm && (
+                      <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}>
+                        <AnimatedCard className="p-6 border-blue-200 shadow-lg">
+                          <h3 className="text-lg font-semibold text-gray-900 mb-1">Add a LinkedIn Post</h3>
+                          <p className="text-sm text-gray-500 mb-4">Paste your post content and engagement metrics</p>
+                          <form onSubmit={handleAddPost} className="space-y-4">
+                            <Textarea
+                              placeholder="Paste your LinkedIn post content here..."
+                              value={postContent}
+                              onChange={(e) => setPostContent(e.target.value)}
+                              rows={5}
+                              required
+                              className="resize-none"
+                            />
+                            <div className="grid grid-cols-3 gap-4">
+                              <div>
+                                <label className="text-sm font-medium text-gray-700 mb-1 block">Likes</label>
+                                <Input type="number" placeholder="0" value={postLikes} onChange={(e) => setPostLikes(e.target.value)} />
+                              </div>
+                              <div>
+                                <label className="text-sm font-medium text-gray-700 mb-1 block">Comments</label>
+                                <Input type="number" placeholder="0" value={postComments} onChange={(e) => setPostComments(e.target.value)} />
+                              </div>
+                              <div>
+                                <label className="text-sm font-medium text-gray-700 mb-1 block">Shares</label>
+                                <Input type="number" placeholder="0" value={postShares} onChange={(e) => setPostShares(e.target.value)} />
+                              </div>
+                            </div>
+                            <div className="flex gap-3">
+                              <Button type="submit" disabled={postSubmitting} className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl">
+                                {postSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                                Save Post
+                              </Button>
+                              <Button type="button" variant="ghost" onClick={() => setShowPostForm(false)}>Cancel</Button>
+                            </div>
+                          </form>
+                        </AnimatedCard>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  {/* Posts List */}
+                  {postsLoading ? (
+                    <div className="flex items-center justify-center py-12">
+                      <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
                     </div>
-                    <div className="space-y-2">
-                      <label className="text-sm font-medium text-gray-700">
-                        Email
-                      </label>
-                      <Input value={user.email} disabled />
+                  ) : posts.length === 0 ? (
+                    <AnimatedCard className="p-12 text-center">
+                      <motion.div animate={{ y: [0, -10, 0] }} transition={{ duration: 3, repeat: Infinity }}>
+                        <div className="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-blue-100 to-indigo-100 flex items-center justify-center mb-6">
+                          <FileText className="w-10 h-10 text-blue-500" />
+                        </div>
+                      </motion.div>
+                      <h3 className="text-xl font-semibold text-gray-900 mb-2">No posts yet</h3>
+                      <p className="text-gray-500 mb-6">Add your LinkedIn posts to get started with AI analysis</p>
+                      <Button onClick={() => setShowPostForm(true)} className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl">
+                        <Plus className="w-4 h-4 mr-2" /> Add Your First Post
+                      </Button>
+                    </AnimatedCard>
+                  ) : (
+                    <div className="space-y-4">
+                      {posts.map((post, i) => (
+                        <motion.div
+                          key={post.id}
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: i * 0.05 }}
+                        >
+                          <AnimatedCard className="p-5">
+                            <p className="text-gray-800 whitespace-pre-wrap mb-4 leading-relaxed">
+                              {post.content.length > 300 ? post.content.slice(0, 300) + "..." : post.content}
+                            </p>
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-4 text-sm text-gray-500">
+                                <span className="flex items-center gap-1.5 bg-blue-50 px-3 py-1 rounded-full">
+                                  <ThumbsUp className="w-3.5 h-3.5 text-blue-500" /> {post.likes}
+                                </span>
+                                <span className="flex items-center gap-1.5 bg-purple-50 px-3 py-1 rounded-full">
+                                  <MessageSquare className="w-3.5 h-3.5 text-purple-500" /> {post.comments}
+                                </span>
+                                <span className="flex items-center gap-1.5 bg-emerald-50 px-3 py-1 rounded-full">
+                                  <Share2 className="w-3.5 h-3.5 text-emerald-500" /> {post.shares}
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <span className="text-xs text-gray-400">
+                                  {new Date(post.createdAt).toLocaleDateString()}
+                                </span>
+                                <button
+                                  onClick={() => handleDeletePost(post.id)}
+                                  className="p-1.5 text-gray-400 hover:text-red-500 rounded-lg hover:bg-red-50 transition-colors"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </div>
+                          </AnimatedCard>
+                        </motion.div>
+                      ))}
                     </div>
-                    <Button type="submit" disabled={settingsSaving}>
-                      {settingsSaving ? (
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      ) : null}
-                      Save Settings
-                    </Button>
-                  </form>
-                </CardContent>
-              </Card>
-            </div>
-          )}
+                  )}
+                </div>
+              )}
+
+              {/* Analytics Tab */}
+              {activeTab === "analytics" && (
+                <Analytics
+                  posts={posts}
+                  analysis={analysis}
+                  analysisLoading={analysisLoading}
+                  onAnalyze={handleAnalyze}
+                  error={error}
+                />
+              )}
+
+              {/* Competitor Analytics Tab */}
+              {activeTab === "competitors" && (
+                <CompetitorAnalytics />
+              )}
+
+              {/* Content Ideas Tab */}
+              {activeTab === "ideas" && (
+                <ContentIdeas
+                  ideas={ideas}
+                  ideasLoading={ideasLoading}
+                  onGenerate={handleGenerate}
+                  error={error}
+                />
+              )}
+
+              {/* Do This Next Tab */}
+              {activeTab === "next-post" && (
+                <DoThisNext
+                  nextPost={nextPost}
+                  nextPostLoading={nextPostLoading}
+                  onGetSuggestion={handleNextPost}
+                  error={error}
+                />
+              )}
+
+              {/* Content Creation Tab */}
+              {activeTab === "creation" && (
+                <ContentCreation />
+              )}
+
+              {/* Branding Tab */}
+              {activeTab === "branding" && (
+                <Branding />
+              )}
+
+              {/* Settings Tab */}
+              {activeTab === "settings" && (
+                <div className="space-y-6">
+                  <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
+                    <h1 className="text-3xl font-bold text-gray-900">Settings</h1>
+                    <p className="text-gray-500 mt-2">Manage your profile and preferences</p>
+                  </motion.div>
+                  <AnimatedCard className="p-8 max-w-lg">
+                    <h3 className="text-lg font-semibold text-gray-900 mb-1">Profile</h3>
+                    <p className="text-sm text-gray-500 mb-6">Set your name and niche for better AI recommendations</p>
+                    <form onSubmit={handleSaveSettings} className="space-y-4">
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-700">Name</label>
+                        <Input value={settingsName} onChange={(e) => setSettingsName(e.target.value)} placeholder="Your name" />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-700">Niche / Industry</label>
+                        <Input value={settingsNiche} onChange={(e) => setSettingsNiche(e.target.value)} placeholder="e.g. SaaS, Marketing, AI, Fintech" />
+                        <p className="text-xs text-gray-500">This helps the AI generate more relevant content ideas</p>
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-700">Email</label>
+                        <Input value={user.email} disabled />
+                      </div>
+                      <Button type="submit" disabled={settingsSaving} className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl">
+                        {settingsSaving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                        Save Settings
+                      </Button>
+                    </form>
+                  </AnimatedCard>
+                </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
         </div>
       </main>
     </div>
